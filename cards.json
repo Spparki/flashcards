@@ -2,5 +2,29 @@
     {
         "name": "eye",
         "definition": "oko"
+    },
+    {
+        "name": "shoe",
+        "definition": "but"
+    },
+    {
+        "name": "cat",
+        "definition": "kot"
+    },
+    {
+        "name": "dog",
+        "definition": "pies"
+    },
+    {
+        "name": "mug",
+        "definition": "kubek"
+    },
+    {
+        "name": "rat",
+        "definition": "szczur"
+    },
+    {
+        "name": "fish",
+        "definition": "ryba"
     }
 ]

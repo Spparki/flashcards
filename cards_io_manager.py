@@ -63,6 +63,7 @@ def formatting_flashcards(data_array):
 
 
 def create_flashcard(name, definition):
+    # obsługa polskich znaków w pliku json
     flashcards = read_cards_from_file()
     for token in flashcards:
         if token.name == name:
@@ -70,6 +71,7 @@ def create_flashcard(name, definition):
     new_flashcard = Flashcard(name, definition)
     flashcards.append(new_flashcard)
     write_to_json_file(flashcards)
+    return True
 # funkcja działa, wprowadzony mechanizm wychwytujący powtórzenia
 
 
@@ -106,6 +108,4 @@ print(formatting_flashcards(read_cards_from_file()))
 create_flashcard("finger", "palec")
 print(formatting_flashcards(read_cards_from_file()))
 delate_flashcard("finger")
-print(formatting_flashcards(read_cards_from_file()))
-import_flashcards('cards2.json')
 print(formatting_flashcards(read_cards_from_file()))
