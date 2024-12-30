@@ -2,7 +2,8 @@
     1. Create Flashcard
     2. Delate Flashcard
     3. Store flashcrads in json file
-    4. Export/ import flashcards from file"""
+    4. Export/ import flashcards from file
+    SCRIPT NEEDS TO BE TESTED"""
 import json
 
 
@@ -25,11 +26,11 @@ class Flashcard:
                 f'flashcard id: {self.id}')
 
 
-def write_to_json_file(array_of_cards):
+def write_to_json_file(array_of_cards, file_name="cards.json"):
     # function gets array [("name", "definition")...] format
     # and loads it to json file (flashcards base)
     formatted_array = formatting_flashcards(array_of_cards)
-    with open('cards.json', 'w') as fh:
+    with open(file_name, 'w') as fh:
         interim_array = []
         for token in formatted_array:
             interim_dict = {
@@ -40,14 +41,15 @@ def write_to_json_file(array_of_cards):
         json.dump(interim_array, fh, indent=4)
 
 
-def read_cards_from_file():
+def read_cards_from_file(file_name="cards.json"):
     flashcards = []
-    with open('cards.json', 'r') as filehandle:
+    with open(file_name, 'r') as filehandle:
         new_data = json.load(filehandle)
     for element in new_data:
         card = Flashcard(element['name'], element['definition'])
         flashcards.append(card)
-    return flashcards  # function returns array of flashcards to work with
+    return flashcards
+    # function returns array of flashcards (instances of a class) to work with
 
 
 def formatting_flashcards(data_array):
@@ -72,27 +74,38 @@ def create_flashcard(name, definition):
 
 
 def delate_flashcard(name):
-    # rozważyć przypadek, gdy ktoś chce usunąć nieistniejącą fiszke
+    # rozważony przypadek, gdy ktoś chce usunąć nieistniejącą fiszke
     flashcards = read_cards_from_file()
     new_flashcards = []
     for token in flashcards:
         if token.name != name:
+            # pracujemy na nowej liście, by uniknąć błędów iteracji
             new_flashcards.append(token)
     if flashcards == new_flashcards:
         return ("NotFound")
     write_to_json_file(new_flashcards)
 
 
-def export_flashcards():
-    pass
+def export_flashcards(file_to_export):
+    # funkcja eskportuje fiszki
+    # jako wejście oczekuje nazwę pliku json w jakim zapisze fiszki
+    cards_to_export = read_cards_from_file()
+    write_to_json_file(cards_to_export, file_to_export)
 
 
-def import_flashcards():
-    pass
+def import_flashcards(file_to_import):
+    # funkcja importuje fiszki i dodaje je do istniejącej już roboczej bazy
+    # programu
+    existing_cards = read_cards_from_file()
+    new_cards = read_cards_from_file(file_to_import)
+    cards = existing_cards + new_cards
+    write_to_json_file(cards)
 
 
 print(formatting_flashcards(read_cards_from_file()))
 create_flashcard("finger", "palec")
 print(formatting_flashcards(read_cards_from_file()))
 delate_flashcard("finger")
+print(formatting_flashcards(read_cards_from_file()))
+import_flashcards('cards2.json')
 print(formatting_flashcards(read_cards_from_file()))
