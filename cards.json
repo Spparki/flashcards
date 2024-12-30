@@ -1,0 +1,12 @@
+[
+    {
+        "id":1,
+        "name":"book",
+        "definition":"książka"
+    },
+    {
+        "id":2,
+        "name":"eye",
+        "definition":"oko"
+    }
+]
