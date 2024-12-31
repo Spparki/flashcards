@@ -26,5 +26,9 @@
     {
         "name": "fish",
         "definition": "ryba"
+    },
+    {
+        "name": "finger",
+        "definition": "palec"
     }
 ]

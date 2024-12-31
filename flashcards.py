@@ -9,40 +9,61 @@ import curses
 
 
 def creating_script(stdscr):
+    stdscr.clear()
+    stdscr.addstr("Input concept: ")
+    stdscr.refresh()
+    concept = stdscr.getstr().decode('utf-8')
+    stdscr.addstr("Input definition: ")
+    stdscr.refresh()
+    definition = stdscr.getstr().decode('utf-8')
+    if not (cards_io_manager.create_flashcard(concept, definition)):
+        stdscr.addstr("\nFlashcard already exists! Press any key to try"
+                      "again.\n")
+        stdscr.refresh()
+        curses.noecho()
+        while True:
+            key = stdscr.getch()
+            if key:
+                curses.echo()
+                creating_script(stdscr)
+                break
+    else:
         stdscr.clear()
-        stdscr.addstr("Input concept: ")
+        stdscr.addstr("Created a flashcard.\n")
+        stdscr.addstr("Press any key to continue")
         stdscr.refresh()
-        concept = stdscr.getstr().decode('utf-8')
-        stdscr.addstr("Input definition: ")
+        return
+
+
+def deleting_script(stdscr):
+    # Funkcja sprawna
+    stdscr.clear()
+    stdscr.addstr("You may delete flashcard with concrete concept.\n")
+    stdscr.addstr("Input concept: ")
+    stdscr.refresh()
+    concept = stdscr.getstr().decode('utf-8')
+    if (cards_io_manager.delate_flashcard(concept)) == "NotFound":
+        stdscr.addstr("\nFlashcard doesn't exists! Press any key to try"
+                      "again.\n")
         stdscr.refresh()
-        definition = stdscr.getstr().decode('utf-8')
-        if not (cards_io_manager.create_flashcard(concept, definition)):
-            stdscr.addstr("\nFlashcard already exists! Press any key to try again.\n")
-            stdscr.refresh()
-            curses.noecho()
-            while True:
-                key = stdscr.getch()
-                if key:
-                    curses.echo()
-                    creating_script(stdscr)
-                    break
-        else:
-            stdscr.clear()
-            stdscr.addstr("Created a flashcard.\n")
-            stdscr.addstr("Press any key to continue")
-            stdscr.refresh()
-            return
-
-
-
-def deleting_script():
-    pass
+        curses.noecho()
+        while True:
+            key = stdscr.getch()
+            if key:
+                curses.echo()
+                creating_script(stdscr)
+                break
+    else:
+        stdscr.clear()
+        stdscr.addstr("Deleted flashcard.\n")
+        stdscr.addstr("Press any key to continue")
+        stdscr.refresh()
+        return
 
 
 def main(stdscr):
     # Wyłączenie wyświetlania wpisywanych znaków
     curses.noecho()
-    
     while True:
         # Czyszczenie ekranu
 
@@ -69,8 +90,8 @@ def main(stdscr):
                 stdscr.clear()
                 stdscr.addstr("You pressed 1! (Create/ Delete flashcards)\n")
                 stdscr.addstr("1: Create a new flashcard\n"
-                            "2: Delete a flashcard\n"
-                            "3: Back to Main Menu\n")
+                              "2: Delete a flashcard\n"
+                              "3: Back to Main Menu\n")
                 stdscr.refresh()
                 while True:
                     key = stdscr.getch()
@@ -101,7 +122,7 @@ def main(stdscr):
 
             while True:
                 response = stdscr.getch()
-                    # Reakcja na 'Y' - zakończenie programu
+                # Reakcja na 'Y' - zakończenie programu
                 if response == ord('Y') or response == ord('y'):
                     return  # Zakończenie programu
 
@@ -109,10 +130,18 @@ def main(stdscr):
                 elif response == ord('n') or response == ord('N'):
                     stdscr.clear()
                     break  # Zakończenie pętli i powrót do menu głównego
+        else:
+            stdscr.clear()
+            stdscr.addstr("Invalid option. Press any key to return.")
+            while True:
+                key = stdscr.getch()
+                if key:
+                    stdscr.clear()
+                    break
 
             # Po każdej interakcji, program odświeża ekran
         stdscr.refresh()
 
+
 # Uruchomienie programu curses
 curses.wrapper(main)
-

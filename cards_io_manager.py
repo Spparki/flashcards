@@ -76,6 +76,7 @@ def create_flashcard(name, definition):
 
 
 def delate_flashcard(name):
+    """Funkcja usuwająca fiszkę z podanym pojęciem"""
     # rozważony przypadek, gdy ktoś chce usunąć nieistniejącą fiszke
     flashcards = read_cards_from_file()
     new_flashcards = []
@@ -85,7 +86,9 @@ def delate_flashcard(name):
             new_flashcards.append(token)
     if flashcards == new_flashcards:
         return ("NotFound")
-    write_to_json_file(new_flashcards)
+    else:
+        write_to_json_file(new_flashcards)
+        return True
 
 
 def export_flashcards(file_to_export):
@@ -102,10 +105,3 @@ def import_flashcards(file_to_import):
     new_cards = read_cards_from_file(file_to_import)
     cards = existing_cards + new_cards
     write_to_json_file(cards)
-
-
-print(formatting_flashcards(read_cards_from_file()))
-create_flashcard("finger", "palec")
-print(formatting_flashcards(read_cards_from_file()))
-delate_flashcard("finger")
-print(formatting_flashcards(read_cards_from_file()))
