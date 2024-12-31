@@ -1,5 +1,6 @@
 """Main script of flashcards programm
-    includes start menu of program"""
+    includes start menu of program
+    and all functionalities of program"""
 
 import cards_io_manager
 # import test_manager
@@ -61,6 +62,74 @@ def deleting_script(stdscr):
         return
 
 
+def prioritizing_script(stdscr):
+    all_flashcards = cards_io_manager.formatting_flashcards(
+        cards_io_manager.read_cards_from_file())
+    all_flashcards_names = []
+    all_flashcards_definitions = []
+    for card in all_flashcards:
+        all_flashcards_names.append(card[0])
+        all_flashcards_definitions.append(card[1])
+    new_flashcards = []
+    stdscr.clear()
+    stdscr.addstr("Input flashcards concepts you want to prioritize\n"
+                  "Test will start right after that\n"
+                  "These are all the flashcards: \n")
+    for element in all_flashcards:
+        stdscr.addstr(f'{element[0]} - {element[1]}\n')
+    stdscr.refresh()
+    ans = stdscr.getstr().decode('utf-8')
+    for name in ans:
+        i = 0
+        for fl_name in all_flashcards_names:
+            if name == fl_name:
+                break
+            i += 1
+        data = (name, all_flashcards_definitions[i])
+        new_flashcards.append(data)
+    return new_flashcards
+
+
+def test_module(stdscr, testing_material):
+    working_tmaterial = testing_material
+    while working_tmaterial:
+        i = 1
+        material = working_tmaterial
+        working_tmaterial = []
+        for card in material:
+            stdscr.clear()
+            stdscr.addstr(f'{i}/{len(material)}\n')
+            stdscr.addstr(f'{card[1]}\n')
+            stdscr.refresh()
+            ans = stdscr.getstr().decode('utf-8')
+            if ans == card[0]:
+                stdscr.addstr("Correct. Press anything to continue.")
+                stdscr.refresh()
+                while True:
+                    key = stdscr.getch()
+                    if key:
+                        break
+            else:
+                stdscr.addstr(f"Incorrect. Correct answer is {card[0]}.\n"
+                              "Press anything to continue.")
+                stdscr.refresh()
+                working_tmaterial.append(card)
+                while True:
+                    key = stdscr.getch()
+                    if key:
+                        break
+            i += 1
+    stdscr.clear()
+    stdscr.addstr("Gratulations! Learning is over!\n"
+                  "Press any key to continue\n")
+    stdscr.refresh()
+    while True:
+        key = stdscr.getch()
+        if key:
+            break
+    return
+
+
 def main(stdscr):
     # Wyłączenie wyświetlania wpisywanych znaków
     curses.noecho()
@@ -109,8 +178,34 @@ def main(stdscr):
                 if key == ord('3'):
                     break
         elif key == ord('2'):
-            stdscr.clear()
-            stdscr.addstr("You pressed 2! (Plan a test)\n")
+            while True:
+                while True:
+                    key = stdscr.getch()
+                    if key:
+                        stdscr.clear()
+                        break
+                stdscr.clear()
+                stdscr.addstr("You pressed 2! (Plan a test)\n")
+                stdscr.addstr("1: Run test with all flashcards\n"
+                              "2: Prioritize flashcards\n"
+                              "3: Back to Main Menu\n")
+                stdscr.refresh()
+                while True:
+                    key = stdscr.getch()
+                    if key:
+                        stdscr.clear()
+                        break
+                if key == ord('1'):
+                    curses.echo()
+                    test_module(stdscr, cards_io_manager.formatting_flashcards(
+                        cards_io_manager.read_cards_from_file()))
+                    curses.noecho()
+                if key == ord('2'):
+                    curses.echo()
+                    test_module(prioritizing_script(stdscr))            
+                    curses.noecho
+                if key == ord('3'):
+                    break
         elif key == ord('3'):
             stdscr.clear()
             stdscr.addstr("You pressed 3! (View statistics)\n")
