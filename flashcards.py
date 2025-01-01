@@ -73,19 +73,17 @@ def prioritizing_script(stdscr):
     new_flashcards = []
     stdscr.clear()
     stdscr.addstr("Input flashcards concepts you want to prioritize\n"
+                  "Example: concept1, concept2, ...\n"
                   "Test will start right after that\n"
                   "These are all the flashcards: \n")
     for element in all_flashcards:
         stdscr.addstr(f'{element[0]} - {element[1]}\n')
     stdscr.refresh()
     ans = stdscr.getstr().decode('utf-8')
-    for name in ans:
-        i = 0
-        for fl_name in all_flashcards_names:
-            if name == fl_name:
-                break
-            i += 1
-        data = (name, all_flashcards_definitions[i])
+    new_ans = ans.split(', ')
+    for name in new_ans:
+        ind = all_flashcards_names.index(name)
+        data = (name, all_flashcards_definitions[ind])
         new_flashcards.append(data)
     return new_flashcards
 
@@ -202,7 +200,8 @@ def main(stdscr):
                     curses.noecho()
                 if key == ord('2'):
                     curses.echo()
-                    test_module(prioritizing_script(stdscr))            
+                    data = prioritizing_script(stdscr)
+                    test_module(stdscr, data)
                     curses.noecho
                 if key == ord('3'):
                     break
