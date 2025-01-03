@@ -10,6 +10,7 @@ import curses
 
 
 def creating_script(stdscr):
+    # Funkcja sprawna
     stdscr.clear()
     stdscr.addstr("Input concept: ")
     stdscr.refresh()
@@ -63,6 +64,7 @@ def deleting_script(stdscr):
 
 
 def prioritizing_script(stdscr):
+    # funkcja sprawna, rozważyć pracę na słowniku
     all_flashcards = cards_io_manager.formatting_flashcards(
         cards_io_manager.read_cards_from_file())
     all_flashcards_names = []
@@ -89,6 +91,7 @@ def prioritizing_script(stdscr):
 
 
 def test_module(stdscr, testing_material):
+    # Funkcja sprawna
     working_tmaterial = testing_material
     while working_tmaterial:
         i = 1
@@ -208,7 +211,7 @@ def main(stdscr):
         elif key == ord('3'):
             stdscr.clear()
             stdscr.addstr("You pressed 3! (View statistics)\n")
-        elif key == ord('q'):
+        elif key == ord('q') or key == ord("Q"):
             # W przypadku naciśnięcia 'q' - pytanie o zakończenie programu
             stdscr.clear()
             stdscr.addstr("Are you sure you want to quit? (Y/n)\n")

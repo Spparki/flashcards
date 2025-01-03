@@ -91,3 +91,19 @@ For open source projects, say how it is licensed.
 
 ## Project status
 If you have run out of energy or time for your project, put a note at the top of the README saying that development has slowed down or stopped completely. Someone may choose to fork your project or volunteer to step in as a maintainer or owner, allowing your project to keep going. You can also make an explicit request for maintainers.
+
+Do wykonania jeszcze: 
+1) Funkcja tworząca jakieś wykresy:
+    - data raportu
+    - czas korzystania z aplikacji
+    - ilość przeprowadzonych testów
+    - skuteczność w testach
+    - jakaś np znajomość materiału (liczona wg jakiegoś wzoru)
+
+2) Uidiotoodpornić aplikację: obsługa błędów różnej maści
+
+3) Moduł importu i eksportu fiszek:
+    - wykorzystać moduł do priorytetyzacji + zapisu do jsona
+
+4) Okomentować kod + zrobić plik readme:
+    - dodać testy jednostkowe bo mogą się do tego przyczepić
