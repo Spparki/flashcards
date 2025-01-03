@@ -91,11 +91,10 @@ def delate_flashcard(name):
         return True
 
 
-def export_flashcards(file_to_export):
+def export_flashcards(file_to_export, cards=read_cards_from_file()):
     # funkcja eskportuje fiszki
     # jako wejście oczekuje nazwę pliku json w jakim zapisze fiszki
-    cards_to_export = read_cards_from_file()
-    write_to_json_file(cards_to_export, file_to_export)
+    write_to_json_file(cards, file_to_export)
 
 
 def import_flashcards(file_to_import):

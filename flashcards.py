@@ -13,7 +13,7 @@ def importing_script(stdscr):
     stdscr.clear()
     stdscr.addstr("You can import flashcards only from\n"
                   "json format file.\n")
-    stdscr.addstr("Input path to file you want export: ")
+    stdscr.addstr("Input path to file you want import: ")
     stdscr.refresh()
     path = stdscr.getstr().decode('utf-8')
     cards_io_manager.import_flashcards(path)
@@ -24,7 +24,43 @@ def importing_script(stdscr):
 
 
 def exporting_script(stdscr):
-    pass
+    # działa, dodać jeszcze eksport wybranych fiszek (już jest)
+    # dodać ifa z eksportem wszysktich fiszek naraz (jest)
+
+    all_flashcards = cards_io_manager.formatting_flashcards(
+        cards_io_manager.read_cards_from_file())
+    all_flashcards_names = []
+    all_flashcards_definitions = []
+    for card in all_flashcards:
+        all_flashcards_names.append(card[0])
+        all_flashcards_definitions.append(card[1])
+    new_flashcards = []
+    stdscr.clear()
+    stdscr.addstr("You can export flashcards only to\n"
+                  "json format file.\n")
+    stdscr.addstr("Input path to file you want export: ")
+    stdscr.refresh()
+    path = stdscr.getstr().decode('utf-8')
+    stdscr.addstr("Input concepts of flashcards you want\n"
+                  "to export. If you want to export all\n"
+                  "flashcards input '*'.\n"
+                  "Format of the input: (concept, concept, ...): ")
+    ans = stdscr.getstr().decode('utf-8')
+    if ans == '*':
+        cards_io_manager.export_flashcards(path)
+        return
+    else:
+        new_ans = ans.split(', ')
+        cards = cards_io_manager.read_cards_from_file()
+        for name in new_ans:
+            for card in cards:
+                if card.name == name:
+                    new_flashcards.append(card)
+        cards_io_manager.export_flashcards(path, new_flashcards)
+        stdscr.addstr("Flashcards exported!\n"
+                      "Press any key to continue.\n")
+        stdscr.refresh()
+        return
 
 
 def creating_script(stdscr):
