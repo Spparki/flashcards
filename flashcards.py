@@ -9,6 +9,24 @@ import cards_io_manager
 import curses
 
 
+def importing_script(stdscr):
+    stdscr.clear()
+    stdscr.addstr("You can import flashcards only from\n"
+                  "json format file.\n")
+    stdscr.addstr("Input path to file you want export: ")
+    stdscr.refresh()
+    path = stdscr.getstr().decode('utf-8')
+    cards_io_manager.import_flashcards(path)
+    stdscr.addstr("Flashcards imported!\n"
+                  "Press any key to continue.\n")
+    stdscr.refresh()
+    return
+
+
+def exporting_script(stdscr):
+    pass
+
+
 def creating_script(stdscr):
     # Funkcja sprawna
     stdscr.clear()
@@ -141,16 +159,17 @@ def main(stdscr):
         stdscr.addstr("FLASHCARDS\n")
         stdscr.addstr(
             "Welcome to Flashcards program. Please choose an option:\n"
-            "1: Create/ Delete flashcards\n"
+            "1: Flashcard manager.\n"
             "2: Plan a test\n"
             "3: View statistics\n"
-            "Q: Quit Flashcards\n")
+            "(Q/q): Quit Flashcards\n")
         stdscr.refresh()
         while True:
             key = stdscr.getch()
             if key:
                 break
         if key == ord('1'):
+            # Bug z podwójnym kliknięciem, do naprawy
             while True:
                 while True:
                     key = stdscr.getch()
@@ -158,10 +177,12 @@ def main(stdscr):
                         stdscr.clear()
                         break
                 stdscr.clear()
-                stdscr.addstr("You pressed 1! (Create/ Delete flashcards)\n")
+                stdscr.addstr("You pressed 1! (Flashcard manager)\n")
                 stdscr.addstr("1: Create a new flashcard\n"
                               "2: Delete a flashcard\n"
-                              "3: Back to Main Menu\n")
+                              "3: Import flashcards.\n"
+                              "4: Export flashcards.\n"
+                              "5: Back to Main Menu\n")
                 stdscr.refresh()
                 while True:
                     key = stdscr.getch()
@@ -175,8 +196,16 @@ def main(stdscr):
                 if key == ord('2'):
                     curses.echo()
                     deleting_script(stdscr)
-                    curses.noecho
-                if key == ord('3'):
+                    curses.noecho()
+                if key == ord("3"):
+                    curses.echo()
+                    importing_script(stdscr)
+                    curses.noecho()
+                if key == ord("4"):
+                    curses.echo()
+                    exporting_script(stdscr)
+                    curses.noecho()
+                if key == ord('5'):
                     break
         elif key == ord('2'):
             while True:

@@ -1,13 +1,5 @@
 [
     {
-        "name": "eye",
-        "definition": "oko"
-    },
-    {
-        "name": "shoe",
-        "definition": "but"
-    },
-    {
         "name": "cat",
         "definition": "kot"
     },
@@ -34,5 +26,9 @@
     {
         "name": "winter",
         "definition": "zima"
+    },
+    {
+        "name": "shoe",
+        "definition": "but"
     }
 ]
