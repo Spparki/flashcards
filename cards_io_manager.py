@@ -43,8 +43,13 @@ def write_to_json_file(array_of_cards, file_name="cards.json"):
 
 def read_cards_from_file(file_name="cards.json"):
     flashcards = []
-    with open(file_name, 'r') as filehandle:
-        new_data = json.load(filehandle)
+    try:
+        with open(file_name, 'r') as filehandle:
+            new_data = json.load(filehandle)
+    except FileNotFoundError:
+        return 1
+    except json.decoder.JSONDecodeError:
+        return 2
     for element in new_data:
         card = Flashcard(element['name'], element['definition'])
         flashcards.append(card)
@@ -100,6 +105,8 @@ def export_flashcards(file_to_export, cards=read_cards_from_file()):
 def import_flashcards(file_to_import):
     # funkcja importuje fiszki i dodaje je do istniejącej już roboczej bazy
     # programu
+    if type(read_cards_from_file(file_to_import)) != list:
+        return read_cards_from_file(file_to_import)
     existing_cards = read_cards_from_file()
     new_cards = read_cards_from_file(file_to_import)
     cards = existing_cards + new_cards

@@ -1,6 +1,11 @@
 """Main script of flashcards programm
     includes start menu of program
-    and all functionalities of program"""
+    and all functionalities of program
+    Stworzyć skrypt do czekania na znak,
+    bo zabiera zbyt dużo linii kodu;
+    stworzyć bramke obsługi błędów, czy
+    jedną czy po kolei każdą to do prze-
+    myślenia"""
 
 import cards_io_manager
 # import test_manager
@@ -17,8 +22,15 @@ def importing_script(stdscr):
     stdscr.refresh()
     path = stdscr.getstr().decode('utf-8')
     cards_io_manager.import_flashcards(path)
-    stdscr.addstr("Flashcards imported!\n"
-                  "Press any key to continue.\n")
+    if cards_io_manager.import_flashcards(path) == 1:
+        stdscr.addstr("Wrong name. Try again.\n"
+                      "Press any key to continue.\n")
+    elif cards_io_manager.import_flashcards(path) == 2:
+        stdscr.addstr("Wrong type. Try again.\n"
+                      "Press any key to continue.\n")
+    else:
+        stdscr.addstr("Flashcards imported!\n"
+                      "Press any key to continue.\n")
     while True:
         key = stdscr.getch()
         if key:
