@@ -19,6 +19,10 @@ def importing_script(stdscr):
     cards_io_manager.import_flashcards(path)
     stdscr.addstr("Flashcards imported!\n"
                   "Press any key to continue.\n")
+    while True:
+        key = stdscr.getch()
+        if key:
+            break
     stdscr.refresh()
     return
 
@@ -59,6 +63,10 @@ def exporting_script(stdscr):
         cards_io_manager.export_flashcards(path, new_flashcards)
         stdscr.addstr("Flashcards exported!\n"
                       "Press any key to continue.\n")
+        while True:
+            key = stdscr.getch()
+            if key:
+                break
         stdscr.refresh()
         return
 
@@ -87,6 +95,10 @@ def creating_script(stdscr):
         stdscr.clear()
         stdscr.addstr("Created a flashcard.\n")
         stdscr.addstr("Press any key to continue")
+        while True:
+            key = stdscr.getch()
+            if key:
+                break
         stdscr.refresh()
         return
 
@@ -113,6 +125,10 @@ def deleting_script(stdscr):
         stdscr.clear()
         stdscr.addstr("Deleted flashcard.\n")
         stdscr.addstr("Press any key to continue")
+        while True:
+            key = stdscr.getch()
+            if key:
+                break
         stdscr.refresh()
         return
 
@@ -207,11 +223,6 @@ def main(stdscr):
         if key == ord('1'):
             # Bug z podwójnym kliknięciem, do naprawy
             while True:
-                while True:
-                    key = stdscr.getch()
-                    if key:
-                        stdscr.clear()
-                        break
                 stdscr.clear()
                 stdscr.addstr("You pressed 1! (Flashcard manager)\n")
                 stdscr.addstr("1: Create a new flashcard\n"
@@ -245,11 +256,6 @@ def main(stdscr):
                     break
         elif key == ord('2'):
             while True:
-                while True:
-                    key = stdscr.getch()
-                    if key:
-                        stdscr.clear()
-                        break
                 stdscr.clear()
                 stdscr.addstr("You pressed 2! (Plan a test)\n")
                 stdscr.addstr("1: Run test with all flashcards\n"
