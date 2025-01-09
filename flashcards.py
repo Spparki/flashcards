@@ -7,11 +7,20 @@
     jedną czy po kolei każdą to do prze-
     myślenia"""
 
-import cards_io_manager
+import cards_io_manager as cman
 # import test_manager
 # import cards_prior_del
 # import test_manager
 import curses
+from matplotlib import pyplot as plt
+
+
+def continuing_script(stdscr):
+    while True:
+        key = stdscr.getch()
+        if key:
+            break
+    return
 
 
 def importing_script(stdscr):
@@ -21,20 +30,17 @@ def importing_script(stdscr):
     stdscr.addstr("Input path to file you want import: ")
     stdscr.refresh()
     path = stdscr.getstr().decode('utf-8')
-    cards_io_manager.import_flashcards(path)
-    if cards_io_manager.import_flashcards(path) == 1:
+    cman.import_flashcards(path)
+    if cman.import_flashcards(path) == 1:
         stdscr.addstr("Wrong name. Try again.\n"
                       "Press any key to continue.\n")
-    elif cards_io_manager.import_flashcards(path) == 2:
+    elif cman.import_flashcards(path) == 2:
         stdscr.addstr("Wrong type. Try again.\n"
                       "Press any key to continue.\n")
     else:
         stdscr.addstr("Flashcards imported!\n"
                       "Press any key to continue.\n")
-    while True:
-        key = stdscr.getch()
-        if key:
-            break
+    continuing_script(stdscr)
     stdscr.refresh()
     return
 
@@ -43,8 +49,8 @@ def exporting_script(stdscr):
     # działa, dodać jeszcze eksport wybranych fiszek (już jest)
     # dodać ifa z eksportem wszysktich fiszek naraz (jest)
 
-    all_flashcards = cards_io_manager.formatting_flashcards(
-        cards_io_manager.read_cards_from_file())
+    all_flashcards = cman.formatting_flashcards(
+        cman.read_cards_from_file())
     all_flashcards_names = []
     all_flashcards_definitions = []
     for card in all_flashcards:
@@ -63,22 +69,19 @@ def exporting_script(stdscr):
                   "Format of the input: (concept, concept, ...): ")
     ans = stdscr.getstr().decode('utf-8')
     if ans == '*':
-        cards_io_manager.export_flashcards(path)
+        cman.export_flashcards(path)
         return
     else:
         new_ans = ans.split(', ')
-        cards = cards_io_manager.read_cards_from_file()
+        cards = cman.read_cards_from_file()
         for name in new_ans:
             for card in cards:
                 if card.name == name:
                     new_flashcards.append(card)
-        cards_io_manager.export_flashcards(path, new_flashcards)
+        cman.export_flashcards(path, new_flashcards)
         stdscr.addstr("Flashcards exported!\n"
                       "Press any key to continue.\n")
-        while True:
-            key = stdscr.getch()
-            if key:
-                break
+        continuing_script(stdscr)
         stdscr.refresh()
         return
 
@@ -92,7 +95,7 @@ def creating_script(stdscr):
     stdscr.addstr("Input definition: ")
     stdscr.refresh()
     definition = stdscr.getstr().decode('utf-8')
-    if not (cards_io_manager.create_flashcard(concept, definition)):
+    if not (cman.create_flashcard(concept, definition)):
         stdscr.addstr("\nFlashcard already exists! Press any key to try"
                       "again.\n")
         stdscr.refresh()
@@ -107,10 +110,7 @@ def creating_script(stdscr):
         stdscr.clear()
         stdscr.addstr("Created a flashcard.\n")
         stdscr.addstr("Press any key to continue")
-        while True:
-            key = stdscr.getch()
-            if key:
-                break
+        continuing_script(stdscr)
         stdscr.refresh()
         return
 
@@ -122,7 +122,7 @@ def deleting_script(stdscr):
     stdscr.addstr("Input concept: ")
     stdscr.refresh()
     concept = stdscr.getstr().decode('utf-8')
-    if (cards_io_manager.delate_flashcard(concept)) == "NotFound":
+    if (cman.delate_flashcard(concept)) == "NotFound":
         stdscr.addstr("\nFlashcard doesn't exists! Press any key to try"
                       "again.\n")
         stdscr.refresh()
@@ -137,18 +137,15 @@ def deleting_script(stdscr):
         stdscr.clear()
         stdscr.addstr("Deleted flashcard.\n")
         stdscr.addstr("Press any key to continue")
-        while True:
-            key = stdscr.getch()
-            if key:
-                break
+        continuing_script(stdscr)
         stdscr.refresh()
         return
 
 
 def prioritizing_script(stdscr):
     # funkcja sprawna, rozważyć pracę na słowniku
-    all_flashcards = cards_io_manager.formatting_flashcards(
-        cards_io_manager.read_cards_from_file())
+    all_flashcards = cman.formatting_flashcards(
+        cman.read_cards_from_file())
     all_flashcards_names = []
     all_flashcards_definitions = []
     for card in all_flashcards:
@@ -174,12 +171,16 @@ def prioritizing_script(stdscr):
 
 def test_module(stdscr, testing_material):
     # Funkcja sprawna
+    stat_dict = {}
+    for card in testing_material:
+        stat_dict[card[0]] = 0
     working_tmaterial = testing_material
     while working_tmaterial:
         i = 1
         material = working_tmaterial
         working_tmaterial = []
         for card in material:
+            stat_dict[card[0]] += 1
             stdscr.clear()
             stdscr.addstr(f'{i}/{len(material)}\n')
             stdscr.addstr(f'{card[1]}\n')
@@ -197,20 +198,14 @@ def test_module(stdscr, testing_material):
                               "Press anything to continue.")
                 stdscr.refresh()
                 working_tmaterial.append(card)
-                while True:
-                    key = stdscr.getch()
-                    if key:
-                        break
+                continuing_script(stdscr)
             i += 1
     stdscr.clear()
     stdscr.addstr("Gratulations! Learning is over!\n"
                   "Press any key to continue\n")
     stdscr.refresh()
-    while True:
-        key = stdscr.getch()
-        if key:
-            break
-    return
+    continuing_script(stdscr)
+    return stat_dict
 
 
 def main(stdscr):
@@ -281,19 +276,28 @@ def main(stdscr):
                         break
                 if key == ord('1'):
                     curses.echo()
-                    test_module(stdscr, cards_io_manager.formatting_flashcards(
-                        cards_io_manager.read_cards_from_file()))
+                    stat_data = test_module(stdscr, cman.formatting_flashcards(
+                        cman.read_cards_from_file()))
                     curses.noecho()
                 if key == ord('2'):
                     curses.echo()
                     data = prioritizing_script(stdscr)
-                    test_module(stdscr, data)
+                    stat_data = test_module(stdscr, data)
                     curses.noecho
                 if key == ord('3'):
                     break
         elif key == ord('3'):
             stdscr.clear()
             stdscr.addstr("You pressed 3! (View statistics)\n")
+            stdscr.refresh()
+            continuing_script(stdscr)
+            keys = stat_data.keys()
+            values = stat_data.values()
+            # Wyprowadzić to w pizdu poza funkcję to rysowanie
+            plt.bar(keys, values, label='Attempts')
+            plt.legend()
+            plt.title(label="Recent test")
+            plt.show()
         elif key == ord('q') or key == ord("Q"):
             # W przypadku naciśnięcia 'q' - pytanie o zakończenie programu
             stdscr.clear()
@@ -313,11 +317,8 @@ def main(stdscr):
         else:
             stdscr.clear()
             stdscr.addstr("Invalid option. Press any key to return.")
-            while True:
-                key = stdscr.getch()
-                if key:
-                    stdscr.clear()
-                    break
+            continuing_script(stdscr)
+            stdscr.clear()
 
             # Po każdej interakcji, program odświeża ekran
         stdscr.refresh()

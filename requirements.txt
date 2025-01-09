@@ -1,3 +1,4 @@
 pynput
 json
 curses
+matpolotlib
