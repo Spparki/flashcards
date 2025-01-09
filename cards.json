@@ -30,5 +30,21 @@
     {
         "name": "shoe",
         "definition": "but"
+    },
+    {
+        "name": "bone",
+        "definition": "ko\u015b\u0107"
+    },
+    {
+        "name": "guest",
+        "definition": "go\u015b\u0107"
+    },
+    {
+        "name": "man",
+        "definition": "m\u0119\u017cczyzna"
+    },
+    {
+        "name": "spring",
+        "definition": "wiosna"
     }
 ]

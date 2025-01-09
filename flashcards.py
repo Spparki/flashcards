@@ -1,8 +1,6 @@
 """Main script of flashcards programm
     includes start menu of program
     and all functionalities of program
-    Stworzyć skrypt do czekania na znak,
-    bo zabiera zbyt dużo linii kodu;
     stworzyć bramke obsługi błędów, czy
     jedną czy po kolei każdą to do prze-
     myślenia"""
@@ -96,16 +94,20 @@ def creating_script(stdscr):
     stdscr.refresh()
     definition = stdscr.getstr().decode('utf-8')
     if not (cman.create_flashcard(concept, definition)):
-        stdscr.addstr("\nFlashcard already exists! Press any key to try"
+        stdscr.addstr("\nFlashcard already exists! Press any key to try\n"
                       "again.\n")
+        stdscr.addstr("Press B if you want to go back to menu.\n")
         stdscr.refresh()
         curses.noecho()
         while True:
             key = stdscr.getch()
             if key:
-                curses.echo()
-                creating_script(stdscr)
                 break
+        if key == ord('B') or key == ord('b'):
+            return
+        else:
+            curses.echo()
+            creating_script(stdscr)
     else:
         stdscr.clear()
         stdscr.addstr("Created a flashcard.\n")
@@ -123,16 +125,20 @@ def deleting_script(stdscr):
     stdscr.refresh()
     concept = stdscr.getstr().decode('utf-8')
     if (cman.delate_flashcard(concept)) == "NotFound":
-        stdscr.addstr("\nFlashcard doesn't exists! Press any key to try"
+        stdscr.addstr("Flashcard doesn't exists! Press any key to try\n"
                       "again.\n")
+        stdscr.addstr("Press B if you want to go back to menu.\n")
         stdscr.refresh()
         curses.noecho()
         while True:
             key = stdscr.getch()
             if key:
                 curses.echo()
-                creating_script(stdscr)
                 break
+        if key == ord("B") or key == ord("b"):
+            return
+        else:
+            deleting_script(stdscr)
     else:
         stdscr.clear()
         stdscr.addstr("Deleted flashcard.\n")
@@ -161,6 +167,7 @@ def prioritizing_script(stdscr):
         stdscr.addstr(f'{element[0]} - {element[1]}\n')
     stdscr.refresh()
     ans = stdscr.getstr().decode('utf-8')
+    # new_ans = ans.split(', ')
     new_ans = ans.split(', ')
     for name in new_ans:
         ind = all_flashcards_names.index(name)
@@ -187,18 +194,27 @@ def test_module(stdscr, testing_material):
             stdscr.refresh()
             ans = stdscr.getstr().decode('utf-8')
             if ans == card[0]:
-                stdscr.addstr("Correct. Press anything to continue.")
+                stdscr.addstr("Correct. Press anything to continue.\n")
+                stdscr.addstr("Press B if you want to go back to menu.\n")
                 stdscr.refresh()
                 while True:
                     key = stdscr.getch()
                     if key:
                         break
+                if key == ord('b') or key == ord('B'):
+                    return stat_dict
             else:
                 stdscr.addstr(f"Incorrect. Correct answer is {card[0]}.\n"
-                              "Press anything to continue.")
+                              "Press anything to continue.\n")
+                stdscr.addstr("Press B if you want to go back to menu.\n")
                 stdscr.refresh()
                 working_tmaterial.append(card)
-                continuing_script(stdscr)
+                while True:
+                    key = stdscr.getch()
+                    if key:
+                        break
+                if key == ord('B') or key == ord('b'):
+                    return stat_dict
             i += 1
     stdscr.clear()
     stdscr.addstr("Gratulations! Learning is over!\n"

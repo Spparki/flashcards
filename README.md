@@ -103,7 +103,9 @@ Do wykonania jeszcze:
 2) Uidiotoodpornić aplikację: obsługa błędów różnej maści
 
 3) Moduł importu i eksportu fiszek:
-    - wykorzystać moduł do priorytetyzacji + zapisu do jsona
+    - wykorzystać moduł do priorytetyzacji + zapisu do jsona >>>> ZROBIONE
 
 4) Okomentować kod + zrobić plik readme:
     - dodać testy jednostkowe bo mogą się do tego przyczepić
+
+5) Napisać testy jednostkowe do modułów
