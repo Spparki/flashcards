@@ -10,8 +10,8 @@ import cards_io_manager as cman
 # import cards_prior_del
 # import test_manager
 import curses
-from matplotlib import pyplot as plt
 import time
+import stat_manager as sman
 
 
 def continuing_script(stdscr):
@@ -189,10 +189,13 @@ def prioritizing_script(stdscr):
 
 def test_module(stdscr, testing_material):
     # Funkcja sprawna
+    start_test_time = time.time()
+    accuracy_dict = {}
     stat_dict = {}
     for card in testing_material:
         stat_dict[card[0]] = 0
     working_tmaterial = testing_material
+    test_counter = 1
     while working_tmaterial:
         i = 1
         material = working_tmaterial
@@ -213,7 +216,10 @@ def test_module(stdscr, testing_material):
                     if key:
                         break
                 if key == ord('b') or key == ord('B'):
-                    return stat_dict
+                    end_test_time = time.time()
+                    test_time = end_test_time - start_test_time
+                    test = sman.Tests(testing_material, stat_dict, accuracy_dict, test_time)
+                    return test
             else:
                 stdscr.addstr(f"Incorrect. Correct answer is {card[0]}.\n"
                               "Press anything to continue.\n")
@@ -225,18 +231,30 @@ def test_module(stdscr, testing_material):
                     if key:
                         break
                 if key == ord('B') or key == ord('b'):
-                    return stat_dict
+                    end_test_time = time.time()
+                    test_time = end_test_time - start_test_time
+                    test = sman.Tests(testing_material, stat_dict, accuracy_dict, test_time)
+                    return test
+            a = len(material)
+            b = len(working_tmaterial)
+            accuracy_dict[test_counter] = (a - b) / a
             i += 1
+        test_counter += 1
     stdscr.clear()
+
     stdscr.addstr("Gratulations! Learning is over!\n"
                   "Press any key to continue\n")
+    end_test_time = time.time()
+    test_time = end_test_time - start_test_time
     stdscr.refresh()
     continuing_script(stdscr)
-    return stat_dict
+    test = sman.Tests(testing_material, stat_dict, accuracy_dict, test_time)
+    return test
 
 
 def main(stdscr):
     start_time = time.time()
+    test_array = []
     # Wyłączenie wyświetlania wpisywanych znaków
     curses.noecho()
     while True:
@@ -304,8 +322,8 @@ def main(stdscr):
                         break
                 if key == ord('1'):
                     curses.echo()
-                    stat_data = test_module(stdscr, cman.formatting_flashcards(
-                        cman.read_cards_from_file()))
+                    test_array.append(test_module(stdscr, cman.formatting_flashcards(
+                        cman.read_cards_from_file())))
                     curses.noecho()
                 if key == ord('2'):
                     curses.echo()
@@ -316,7 +334,7 @@ def main(stdscr):
                                           "try again.")
                             continuing_script(stdscr)
                             data = prioritizing_script(stdscr)
-                    stat_data = test_module(stdscr, data)
+                    test_array.append(test_module(stdscr, data))
                     curses.noecho
                 if key == ord('3'):
                     break
@@ -327,17 +345,49 @@ def main(stdscr):
             elapsed_time = end_time - start_time
             minutes = int(elapsed_time // 60)
             seconds = int(elapsed_time % 60)
-            stdscr.addstr(f'Total using time:{minutes} minutes'
-                          f'{seconds} seconds.')
+            stdscr.addstr(f'Total using time: {minutes} minutes'
+                          f' {seconds} seconds.\n')
             stdscr.refresh()
-            continuing_script(stdscr)
-            keys = stat_data.keys()
-            values = stat_data.values()
-            # Wyprowadzić to w pizdu poza funkcję to rysowanie
-            plt.bar(keys, values, label='Attempts')
-            plt.legend()
-            plt.title(label="Recent test")
-            plt.show()
+            if len(test_array) == 0:
+                stdscr.addstr("Execute test so you can watch stats."
+                              " Press any key to go back.\n")
+                continuing_script(stdscr)
+                stdscr.clear()
+            else:
+                while True:
+                    stdscr.addstr(f'Tests executed: {len(test_array)}\n')
+                    stdscr.addstr('Input nummber of test: ')
+                    curses.echo()
+                    try:
+                        ans = int(stdscr.getstr().decode('utf-8'))
+                        break
+                    except ValueError:
+                        stdscr.addstr("Invalid option. Press any key to"
+                                      " continue.")
+                        continuing_script(stdscr)
+                test = test_array[ans-1]
+                stdscr.clear()
+                stdscr.addstr(f'Test number {ans}.\n')
+                test.show_time(stdscr)
+                stdscr.addstr("1. Show accuracy graph.\n"
+                              "2. Show attempts graph.\n")
+                curses.noecho()
+                while True:
+                    while True:
+                        key = stdscr.getch()
+                        if key:
+                            break
+                    if key == ord('1'):
+                        test.show_accuracy(ans)
+                        stdscr.clear()
+                        break
+                    elif key == ord('2'):
+                        test.show_stat(ans)
+                        stdscr.clear()
+                        break
+                    else:
+                        stdscr.addstr("Invalid input. Try again.\n")
+                        continuing_script(stdscr)
         elif key == ord('q') or key == ord("Q"):
             # W przypadku naciśnięcia 'q' - pytanie o zakończenie programu
             stdscr.clear()
