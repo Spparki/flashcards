@@ -11,6 +11,7 @@ import cards_io_manager as cman
 # import test_manager
 import curses
 from matplotlib import pyplot as plt
+import time
 
 
 def continuing_script(stdscr):
@@ -77,10 +78,17 @@ def exporting_script(stdscr):
                 if card.name == name:
                     new_flashcards.append(card)
         cman.export_flashcards(path, new_flashcards)
-        stdscr.addstr("Flashcards exported!\n"
-                      "Press any key to continue.\n")
-        continuing_script(stdscr)
-        stdscr.refresh()
+        if cman.is_file_not_empty(path):
+            stdscr.addstr("Flashcards exported!\n"
+                          "Press any key to continue.\n")
+            continuing_script(stdscr)
+            stdscr.refresh()
+        else:
+            stdscr.addstr("Exporting unsuccesful.\n"
+                          "Press any key to try again.\n")
+            continuing_script(stdscr)
+            stdscr.refresh()
+            exporting_script(stdscr)
         return
 
 
@@ -169,11 +177,14 @@ def prioritizing_script(stdscr):
     ans = stdscr.getstr().decode('utf-8')
     # new_ans = ans.split(', ')
     new_ans = ans.split(', ')
-    for name in new_ans:
-        ind = all_flashcards_names.index(name)
-        data = (name, all_flashcards_definitions[ind])
-        new_flashcards.append(data)
-    return new_flashcards
+    try:
+        for name in new_ans:
+            ind = all_flashcards_names.index(name)
+            data = (name, all_flashcards_definitions[ind])
+            new_flashcards.append(data)
+        return new_flashcards
+    except ValueError:
+        return 1
 
 
 def test_module(stdscr, testing_material):
@@ -225,6 +236,7 @@ def test_module(stdscr, testing_material):
 
 
 def main(stdscr):
+    start_time = time.time()
     # Wyłączenie wyświetlania wpisywanych znaków
     curses.noecho()
     while True:
@@ -298,6 +310,12 @@ def main(stdscr):
                 if key == ord('2'):
                     curses.echo()
                     data = prioritizing_script(stdscr)
+                    while type(data) is int:
+                        if data == 1:
+                            stdscr.addstr("Invalid format. Press any key to"
+                                          "try again.")
+                            continuing_script(stdscr)
+                            data = prioritizing_script(stdscr)
                     stat_data = test_module(stdscr, data)
                     curses.noecho
                 if key == ord('3'):
@@ -305,6 +323,12 @@ def main(stdscr):
         elif key == ord('3'):
             stdscr.clear()
             stdscr.addstr("You pressed 3! (View statistics)\n")
+            end_time = time.time()
+            elapsed_time = end_time - start_time
+            minutes = int(elapsed_time // 60)
+            seconds = int(elapsed_time % 60)
+            stdscr.addstr(f'Total using time:{minutes} minutes'
+                          f'{seconds} seconds.')
             stdscr.refresh()
             continuing_script(stdscr)
             keys = stat_data.keys()
