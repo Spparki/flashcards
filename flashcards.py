@@ -71,7 +71,12 @@ def exporting_script(stdscr):
                   "Format of the input: (concept, concept, ...): ")
     ans = stdscr.getstr().decode('utf-8')
     if ans == '*':
-        cman.export_flashcards(path)
+        try:
+            cman.export_flashcards(path)
+        except FileNotFoundError:
+            stdscr.addstr("Invalid filename. Press"
+                          " anything to continue.\n")
+            continuing_script(stdscr)
         return
     else:
         new_ans = ans.split(', ')
@@ -80,7 +85,13 @@ def exporting_script(stdscr):
             for card in cards:
                 if card.name == name:
                     new_flashcards.append(card)
-        cman.export_flashcards(path, new_flashcards)
+        try:
+            cman.export_flashcards(path, new_flashcards)
+        except FileNotFoundError:
+            stdscr.addstr("Invalid filename. Press"
+                          " anything to continue.\n")
+            continuing_script(stdscr)
+            return
         if cman.is_file_not_empty(path):
             stdscr.addstr("Flashcards exported!\n"
                           "Press any key to continue.\n")
@@ -237,7 +248,7 @@ def test_module(stdscr, testing_material):
                     return test
             a = len(material)
             b = len(working_tmaterial)
-            accuracy_dict[test_counter] = (a - b) / a
+            accuracy_dict[test_counter] = ((a - b) / a) * 100
             i += 1
         test_counter += 1
     stdscr.clear()
@@ -332,7 +343,7 @@ def main(stdscr):
                     while type(data) is int:
                         if data == 1:
                             stdscr.addstr("Invalid format. Press any key to"
-                                          "try again.")
+                                          " try again.")
                             continuing_script(stdscr)
                             data = prioritizing_script(stdscr)
                     test_array.append(test_module(stdscr, data))
@@ -361,12 +372,21 @@ def main(stdscr):
                     curses.echo()
                     try:
                         ans = int(stdscr.getstr().decode('utf-8'))
+                        if ans == 0:
+                            raise ValueError
                         break
                     except ValueError:
                         stdscr.addstr("Invalid option. Press any key to"
                                       " continue.")
                         continuing_script(stdscr)
-                test = test_array[ans-1]
+                while True:
+                    try:
+                        test = test_array[ans-1]
+                        break
+                    except IndexError:
+                        stdscr.addstr("Invalid test number.\n"
+                                      "Press any key to try again.\n")
+                        continuing_script(stdscr)
                 stdscr.clear()
                 stdscr.addstr(f'Test number {ans}.\n')
                 test.show_time(stdscr)
