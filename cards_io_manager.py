@@ -109,8 +109,13 @@ def import_flashcards(file_to_import):
         return read_cards_from_file(file_to_import)
     existing_cards = read_cards_from_file()
     new_cards = read_cards_from_file(file_to_import)
-    cards = existing_cards + new_cards
-    write_to_json_file(cards)
+    existing_names = []
+    for card in existing_cards:
+        existing_names.append(card.name)
+    for new_card in new_cards:
+        if not (new_card.name in existing_names):
+            existing_cards.append(new_card)
+    write_to_json_file(existing_cards)
 
 
 def is_file_not_empty(path):

@@ -2,3 +2,5 @@ pynput
 json
 curses
 matpolotlib
+time
+os

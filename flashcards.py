@@ -12,6 +12,7 @@ import cards_io_manager as cman
 import curses
 import time
 import stat_manager as sman
+import os
 
 
 def continuing_script(stdscr):
@@ -29,11 +30,13 @@ def importing_script(stdscr):
     stdscr.addstr("Input path to file you want import: ")
     stdscr.refresh()
     path = stdscr.getstr().decode('utf-8')
-    cman.import_flashcards(path)
-    if cman.import_flashcards(path) == 1:
+    # zmienna wprowadzona po to, by nie wywoływać import_flashcard za każdym
+    # razem można też wymyśleć inny tryb osbługi błędów
+    result = cman.import_flashcards(path)
+    if result == 1:
         stdscr.addstr("Wrong name. Try again.\n"
                       "Press any key to continue.\n")
-    elif cman.import_flashcards(path) == 2:
+    elif result == 2:
         stdscr.addstr("Wrong type. Try again.\n"
                       "Press any key to continue.\n")
     else:
@@ -84,11 +87,12 @@ def exporting_script(stdscr):
             continuing_script(stdscr)
             stdscr.refresh()
         else:
+            os.remove(path)
             stdscr.addstr("Exporting unsuccesful.\n"
                           "Press any key to try again.\n")
             continuing_script(stdscr)
             stdscr.refresh()
-            exporting_script(stdscr)
+            # exporting_script(stdscr)
         return
 
 
@@ -113,9 +117,6 @@ def creating_script(stdscr):
                 break
         if key == ord('B') or key == ord('b'):
             return
-        else:
-            curses.echo()
-            creating_script(stdscr)
     else:
         stdscr.clear()
         stdscr.addstr("Created a flashcard.\n")
@@ -175,7 +176,6 @@ def prioritizing_script(stdscr):
         stdscr.addstr(f'{element[0]} - {element[1]}\n')
     stdscr.refresh()
     ans = stdscr.getstr().decode('utf-8')
-    # new_ans = ans.split(', ')
     new_ans = ans.split(', ')
     try:
         for name in new_ans:
@@ -255,6 +255,7 @@ def test_module(stdscr, testing_material):
 def main(stdscr):
     start_time = time.time()
     test_array = []
+    stdscr.encoding = 'utf-8'
     # Wyłączenie wyświetlania wpisywanych znaków
     curses.noecho()
     while True:
