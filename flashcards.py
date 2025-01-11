@@ -23,6 +23,19 @@ def continuing_script(stdscr):
     return
 
 
+def show_all_flashcards(cards_array, stdscr):
+    for verse_counter in range((len(cards_array)//3)+1):
+        section_number = verse_counter + 1
+        for i in range(verse_counter*3, section_number*3):
+            try:
+                stdscr.addstr(f'{cards_array[i][0]} - {cards_array[i][1]}'
+                              '; ')
+            except IndexError:
+                pass
+        stdscr.addstr("\n")
+    stdscr.refresh()
+
+
 def importing_script(stdscr):
     stdscr.clear()
     stdscr.addstr("You can import flashcards only from\n"
@@ -183,9 +196,7 @@ def prioritizing_script(stdscr):
                   "Example: concept1, concept2, ...\n"
                   "Test will start right after that\n"
                   "These are all the flashcards: \n")
-    for element in all_flashcards:
-        stdscr.addstr(f'{element[0]} - {element[1]}\n')
-    stdscr.refresh()
+    show_all_flashcards(all_flashcards, stdscr)
     ans = stdscr.getstr().decode('utf-8')
     new_ans = ans.split(', ')
     try:
@@ -229,7 +240,8 @@ def test_module(stdscr, testing_material):
                 if key == ord('b') or key == ord('B'):
                     end_test_time = time.time()
                     test_time = end_test_time - start_test_time
-                    test = sman.Tests(testing_material, stat_dict, accuracy_dict, test_time)
+                    test = sman.Tests(testing_material, stat_dict,
+                                      accuracy_dict, test_time)
                     return test
             else:
                 stdscr.addstr(f"Incorrect. Correct answer is {card[0]}.\n"
@@ -244,7 +256,8 @@ def test_module(stdscr, testing_material):
                 if key == ord('B') or key == ord('b'):
                     end_test_time = time.time()
                     test_time = end_test_time - start_test_time
-                    test = sman.Tests(testing_material, stat_dict, accuracy_dict, test_time)
+                    test = sman.Tests(testing_material, stat_dict,
+                                      accuracy_dict, test_time)
                     return test
             a = len(material)
             b = len(working_tmaterial)
@@ -334,8 +347,18 @@ def main(stdscr):
                         break
                 if key == ord('1'):
                     curses.echo()
-                    test_array.append(test_module(stdscr, cman.formatting_flashcards(
-                        cman.read_cards_from_file())))
+                    # test_array.append(
+                    #    test_module(stdscr,
+                    #                cman.formatting_flashcards(
+                    #                                           cman.read_cards_from_file()))
+                    #   )
+                    test_array.append(
+                        test_module(
+                            stdscr, cman.formatting_flashcards(
+                                cman.read_cards_from_file()
+                            )
+                        )
+                    )
                     curses.noecho()
                 if key == ord('2'):
                     curses.echo()

@@ -32,6 +32,7 @@ class Tests:
         keys = self._stat.keys()
         values = self._stat.values()
         plt.bar(keys, values, label='Attempts')
+        plt.xticks(rotation=45)
         plt.legend()
         plt.title(label=f"Test {num}")
         plt.show()
