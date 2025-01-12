@@ -365,22 +365,29 @@ def main(stdscr):
                         break
                 if key == ord('1'):
                     curses.echo()
-                    # test_array.append(
-                    #    test_module(stdscr,
-                    #                cman.formatting_flashcards(
-                    #                                           cman.read_cards_from_file()))
-                    #   )
-                    test_array.append(
-                        test_module(
-                            stdscr, cman.formatting_flashcards(
-                                cman.read_cards_from_file()
+                    try:
+                        test_array.append(
+                            test_module(
+                                stdscr, cman.formatting_flashcards(
+                                    cman.read_cards_from_file()
+                                )
                             )
                         )
-                    )
-                    curses.noecho()
+                        curses.noecho()
+                    except TypeError:
+                        stdscr.addstr("No flashcards in file.\n"
+                                      "Press any key to continue")
+                        continuing_script(stdscr)
                 if key == ord('2'):
                     curses.echo()
-                    data = prioritizing_script(stdscr)
+                    try:
+                        data = prioritizing_script(stdscr)
+                    except TypeError:
+                        stdscr.addstr("No flashcards in file\n"
+                                      "Press any key to continue")
+                        continuing_script(stdscr)
+                        stdscr.clear()
+                        break
                     while type(data) is int:
                         if data == 1:
                             stdscr.addstr("Invalid format. Press any key to"
