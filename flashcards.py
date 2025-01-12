@@ -38,7 +38,6 @@ def repetition_raport(accuracy, stdscr):
         stdscr.addstr("Your next repetition should be"
                       f" {date+timedelta(days=7)}\n")
     stdscr.addstr("Press anything to continue.\n")
-    continuing_script(stdscr)
 
 
 def show_all_flashcards(cards_array, stdscr):
@@ -211,6 +210,8 @@ def prioritizing_script(stdscr):
     # wybranych fiszek
     all_flashcards = cman.formatting_flashcards(
         cman.read_cards_from_file())
+    if all_flashcards == []:
+        raise TypeError
     # analogicznie do funkcji eksportującej
     all_flashcards_names = []
     all_flashcards_definitions = []
@@ -269,6 +270,7 @@ def test_module(stdscr, testing_material):
                     key = stdscr.getch()
                     if key:
                         break
+                # umożlwianie wyjścia z programu
                 if key == ord('b') or key == ord('B'):
                     end_test_time = time.time()
                     test_time = end_test_time - start_test_time
@@ -303,7 +305,7 @@ def test_module(stdscr, testing_material):
     # Koniec testu
     stdscr.addstr("Gratulations! Learning is over!\n")
     end_test_time = time.time()
-    repetition_raport(accuracy_dict[1], stdscr, testing_material)
+    repetition_raport(accuracy_dict[1], stdscr)
     test_time = end_test_time - start_test_time
     stdscr.refresh()
     continuing_script(stdscr)
@@ -391,6 +393,11 @@ def main(stdscr):
                         )
                         curses.noecho()
                     except TypeError:
+                        stdscr.addstr("No flashcards in file.\n"
+                                      "Press any key to continue")
+                        continuing_script(stdscr)
+                    except KeyError:
+                        stdscr.clear()
                         stdscr.addstr("No flashcards in file.\n"
                                       "Press any key to continue")
                         continuing_script(stdscr)
