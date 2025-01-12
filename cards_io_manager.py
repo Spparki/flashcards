@@ -2,8 +2,7 @@
     1. Create Flashcard
     2. Delate Flashcard
     3. Store flashcrads in json file
-    4. Export/ import flashcards from file
-    SCRIPT NEEDS TO BE TESTED"""
+    4. Export/ import flashcards from file"""
 import json
 
 

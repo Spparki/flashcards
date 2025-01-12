@@ -1,9 +1,6 @@
 """Main script of flashcards programm
     includes start menu of program
-    and all functionalities of program
-    stworzyć bramke obsługi błędów, czy
-    jedną czy po kolei każdą to do prze-
-    myślenia"""
+    and all functionalities of program"""
 
 import cards_io_manager as cman
 # import test_manager
@@ -13,6 +10,7 @@ import curses
 import time
 import stat_manager as sman
 import os
+from datetime import datetime, timedelta
 
 
 def continuing_script(stdscr):
@@ -21,6 +19,26 @@ def continuing_script(stdscr):
         if key:
             break
     return
+
+
+def repetition_raport(accuracy, stdscr, material):
+    date = datetime.now().date()
+    if accuracy <= 33:
+        stdscr.addstr(f"Your next repetition should be {date}\n")
+    elif accuracy <= 50:
+        stdscr.addstr("Your next repetition should be"
+                      f" {date + timedelta(days=1)}\n")
+    elif accuracy <= 70:
+        stdscr.addstr("Your next repetition should be"
+                      f" {date+timedelta(days=3)}\n")
+    elif accuracy <= 90:
+        stdscr.addstr("Your next repetition should be"
+                      f" {date+timedelta(days=5)}\n")
+    else:
+        stdscr.addstr("Your next repetition should be"
+                      f" {date+timedelta(days=7)}\n")
+    stdscr.addstr("Press anything to continue.\n")
+    continuing_script(stdscr)
 
 
 def show_all_flashcards(cards_array, stdscr):
@@ -266,9 +284,9 @@ def test_module(stdscr, testing_material):
         test_counter += 1
     stdscr.clear()
 
-    stdscr.addstr("Gratulations! Learning is over!\n"
-                  "Press any key to continue\n")
+    stdscr.addstr("Gratulations! Learning is over!\n")
     end_test_time = time.time()
+    repetition_raport(accuracy_dict[1], stdscr, testing_material)
     test_time = end_test_time - start_test_time
     stdscr.refresh()
     continuing_script(stdscr)
