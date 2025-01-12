@@ -3,9 +3,6 @@
     and all functionalities of program"""
 
 import cards_io_manager as cman
-# import test_manager
-# import cards_prior_del
-# import test_manager
 import curses
 import time
 import stat_manager as sman
@@ -14,6 +11,7 @@ from datetime import datetime, timedelta
 
 
 def continuing_script(stdscr):
+    # funkcja czekająca na kliknięcie
     while True:
         key = stdscr.getch()
         if key:
@@ -21,7 +19,9 @@ def continuing_script(stdscr):
     return
 
 
-def repetition_raport(accuracy, stdscr, material):
+def repetition_raport(accuracy, stdscr):
+    # funkcja odpowiadająca za zaplanowanie powtórki materiału
+    # po teście
     date = datetime.now().date()
     if accuracy <= 33:
         stdscr.addstr(f"Your next repetition should be {date}\n")
@@ -42,6 +42,7 @@ def repetition_raport(accuracy, stdscr, material):
 
 
 def show_all_flashcards(cards_array, stdscr):
+    # funkcja wypisująca wszystkie dostępne fiszki w bazie
     for verse_counter in range((len(cards_array)//3)+1):
         section_number = verse_counter + 1
         for i in range(verse_counter*3, section_number*3):
@@ -55,6 +56,7 @@ def show_all_flashcards(cards_array, stdscr):
 
 
 def importing_script(stdscr):
+    # interfejs importowania fiszek do pliku
     stdscr.clear()
     stdscr.addstr("You can import flashcards only from\n"
                   "json format file.\n")
@@ -62,7 +64,6 @@ def importing_script(stdscr):
     stdscr.refresh()
     path = stdscr.getstr().decode('utf-8')
     # zmienna wprowadzona po to, by nie wywoływać import_flashcard za każdym
-    # razem można też wymyśleć inny tryb osbługi błędów
     result = cman.import_flashcards(path)
     if result == 1:
         stdscr.addstr("Wrong name. Try again.\n"
@@ -79,11 +80,11 @@ def importing_script(stdscr):
 
 
 def exporting_script(stdscr):
-    # działa, dodać jeszcze eksport wybranych fiszek (już jest)
-    # dodać ifa z eksportem wszysktich fiszek naraz (jest)
-
+    # interfejs eksportowania fiszek z pliku
     all_flashcards = cman.formatting_flashcards(
         cman.read_cards_from_file())
+    # zmienne wprowadzane, by potem dobrać do istniejących
+    # fiszek definicje, które wpisał użytkownik
     all_flashcards_names = []
     all_flashcards_definitions = []
     for card in all_flashcards:
@@ -102,6 +103,7 @@ def exporting_script(stdscr):
                   "Format of the input: (concept, concept, ...): ")
     ans = stdscr.getstr().decode('utf-8')
     if ans == '*':
+        # eksportowanie wszystkich fiszek
         try:
             cman.export_flashcards(path)
         except FileNotFoundError:
@@ -116,6 +118,7 @@ def exporting_script(stdscr):
             for card in cards:
                 if card.name == name:
                     new_flashcards.append(card)
+        # obsługa błędów przy funkcji split()
         try:
             cman.export_flashcards(path, new_flashcards)
         except FileNotFoundError:
@@ -134,12 +137,11 @@ def exporting_script(stdscr):
                           "Press any key to try again.\n")
             continuing_script(stdscr)
             stdscr.refresh()
-            # exporting_script(stdscr)
         return
 
 
 def creating_script(stdscr):
-    # Funkcja sprawna
+    # Funkcja tworząca kolejną fiszkę
     stdscr.clear()
     stdscr.addstr("Input concept: ")
     stdscr.refresh()
@@ -147,6 +149,7 @@ def creating_script(stdscr):
     stdscr.addstr("Input definition: ")
     stdscr.refresh()
     definition = stdscr.getstr().decode('utf-8')
+    # Obsługa błędu : fiszka już istnieje
     if not (cman.create_flashcard(concept, definition)):
         stdscr.addstr("\nFlashcard already exists! Press any key to try\n"
                       "again.\n")
@@ -160,6 +163,7 @@ def creating_script(stdscr):
         if key == ord('B') or key == ord('b'):
             return
     else:
+        # wszystko poszło w porządku
         stdscr.clear()
         stdscr.addstr("Created a flashcard.\n")
         stdscr.addstr("Press any key to continue")
@@ -169,12 +173,14 @@ def creating_script(stdscr):
 
 
 def deleting_script(stdscr):
-    # Funkcja sprawna
+    # Funkcja usuwająca fiszkę
     stdscr.clear()
     stdscr.addstr("You may delete flashcard with concrete concept.\n")
     stdscr.addstr("Input concept: ")
     stdscr.refresh()
     concept = stdscr.getstr().decode('utf-8')
+    # obsługa błędu - fiszka nie istnieje (fukcja delete_flashcard
+    # zwraca wówczas stringa "NotFound")
     if (cman.delate_flashcard(concept)) == "NotFound":
         stdscr.addstr("Flashcard doesn't exists! Press any key to try\n"
                       "again.\n")
@@ -191,6 +197,7 @@ def deleting_script(stdscr):
         else:
             deleting_script(stdscr)
     else:
+        # Komunikat po pomyślnym przejściu procesu
         stdscr.clear()
         stdscr.addstr("Deleted flashcard.\n")
         stdscr.addstr("Press any key to continue")
@@ -200,9 +207,11 @@ def deleting_script(stdscr):
 
 
 def prioritizing_script(stdscr):
-    # funkcja sprawna, rozważyć pracę na słowniku
+    # interfejs umożlwiający wybranie i stestowanie tylko
+    # wybranych fiszek
     all_flashcards = cman.formatting_flashcards(
         cman.read_cards_from_file())
+    # analogicznie do funkcji eksportującej
     all_flashcards_names = []
     all_flashcards_definitions = []
     for card in all_flashcards:
@@ -217,6 +226,7 @@ def prioritizing_script(stdscr):
     show_all_flashcards(all_flashcards, stdscr)
     ans = stdscr.getstr().decode('utf-8')
     new_ans = ans.split(', ')
+    # obsługa błędów funkcji split()
     try:
         for name in new_ans:
             ind = all_flashcards_names.index(name)
@@ -228,10 +238,11 @@ def prioritizing_script(stdscr):
 
 
 def test_module(stdscr, testing_material):
-    # Funkcja sprawna
+    # Moduł odpowiadający za wykoananie testu
     start_test_time = time.time()
-    accuracy_dict = {}
-    stat_dict = {}
+    # Słowniki zbierające dane
+    accuracy_dict = {}  # liczy skuteczność poszczególnych testach
+    stat_dict = {}  # liczby ilość prób na każdą fiszkę
     for card in testing_material:
         stat_dict[card[0]] = 0
     working_tmaterial = testing_material
@@ -239,15 +250,18 @@ def test_module(stdscr, testing_material):
     while working_tmaterial:
         i = 1
         material = working_tmaterial
-        working_tmaterial = []
+        working_tmaterial = []  # lista wprowadzona po to, by nie iterować po
+        # zmieniającej się liście
         for card in material:
             stat_dict[card[0]] += 1
             stdscr.clear()
+            # numer fiszki
             stdscr.addstr(f'{i}/{len(material)}\n')
             stdscr.addstr(f'{card[1]}\n')
             stdscr.refresh()
             ans = stdscr.getstr().decode('utf-8')
             if ans == card[0]:
+                # odpowiedź prawidłowa
                 stdscr.addstr("Correct. Press anything to continue.\n")
                 stdscr.addstr("Press B if you want to go back to menu.\n")
                 stdscr.refresh()
@@ -262,6 +276,7 @@ def test_module(stdscr, testing_material):
                                       accuracy_dict, test_time)
                     return test
             else:
+                # odpowiedź nieprawidłowa
                 stdscr.addstr(f"Incorrect. Correct answer is {card[0]}.\n"
                               "Press anything to continue.\n")
                 stdscr.addstr("Press B if you want to go back to menu.\n")
@@ -272,6 +287,8 @@ def test_module(stdscr, testing_material):
                     if key:
                         break
                 if key == ord('B') or key == ord('b'):
+                    # natychmiastowe wyjście z testu, wraz z oddaniem
+                    # raportu do klasy Tests
                     end_test_time = time.time()
                     test_time = end_test_time - start_test_time
                     test = sman.Tests(testing_material, stat_dict,
@@ -283,13 +300,14 @@ def test_module(stdscr, testing_material):
             i += 1
         test_counter += 1
     stdscr.clear()
-
+    # Koniec testu
     stdscr.addstr("Gratulations! Learning is over!\n")
     end_test_time = time.time()
     repetition_raport(accuracy_dict[1], stdscr, testing_material)
     test_time = end_test_time - start_test_time
     stdscr.refresh()
     continuing_script(stdscr)
+    # Na koniec funkcja tworzy obiekt klasy Tests reprezentujący wykonany test
     test = sman.Tests(testing_material, stat_dict, accuracy_dict, test_time)
     return test
 
@@ -301,8 +319,6 @@ def main(stdscr):
     # Wyłączenie wyświetlania wpisywanych znaków
     curses.noecho()
     while True:
-        # Czyszczenie ekranu
-
         # Wyświetlenie menu
         stdscr.addstr("FLASHCARDS\n")
         stdscr.addstr(
@@ -317,7 +333,6 @@ def main(stdscr):
             if key:
                 break
         if key == ord('1'):
-            # Bug z podwójnym kliknięciem, do naprawy
             while True:
                 stdscr.clear()
                 stdscr.addstr("You pressed 1! (Flashcard manager)\n")
@@ -365,6 +380,7 @@ def main(stdscr):
                         break
                 if key == ord('1'):
                     curses.echo()
+                    # Przechwytywanie i obsługa możliwych błędów
                     try:
                         test_array.append(
                             test_module(
@@ -380,6 +396,7 @@ def main(stdscr):
                         continuing_script(stdscr)
                 if key == ord('2'):
                     curses.echo()
+                    # przechwytywanie i obsługa możliwych błędów
                     try:
                         data = prioritizing_script(stdscr)
                     except TypeError:
@@ -389,6 +406,9 @@ def main(stdscr):
                         stdscr.clear()
                         break
                     while type(data) is int:
+                        # proszenie użytkownika żeby podał właściwy format
+                        # pliku
+                        # inaczej funkcja priorytetyzująca będzie zwracać inty
                         if data == 1:
                             stdscr.addstr("Invalid format. Press any key to"
                                           " try again.")
@@ -401,6 +421,7 @@ def main(stdscr):
         elif key == ord('3'):
             stdscr.clear()
             stdscr.addstr("You pressed 3! (View statistics)\n")
+            # wyświetlanie czasu
             end_time = time.time()
             elapsed_time = end_time - start_time
             minutes = int(elapsed_time // 60)
@@ -408,6 +429,7 @@ def main(stdscr):
             stdscr.addstr(f'Total using time: {minutes} minutes'
                           f' {seconds} seconds.\n')
             stdscr.refresh()
+            # sprawdzenie, czy są testy z których można zczytać statystyki
             if len(test_array) == 0:
                 stdscr.addstr("Execute test so you can watch stats."
                               " Press any key to go back.\n")
@@ -418,6 +440,8 @@ def main(stdscr):
                     stdscr.addstr(f'Tests executed: {len(test_array)}\n')
                     stdscr.addstr('Input nummber of test: ')
                     curses.echo()
+                    # obsługa błędów wprowadzenia nieprawidłowych wartości
+                    # jako opcja
                     try:
                         ans = int(stdscr.getstr().decode('utf-8'))
                         if ans == 0:
@@ -428,6 +452,7 @@ def main(stdscr):
                                       " continue.")
                         continuing_script(stdscr)
                 while True:
+                    # obsługa błędów z nieprawidłowymi nr-ami testów
                     try:
                         test = test_array[ans-1]
                         break

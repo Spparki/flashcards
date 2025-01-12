@@ -15,12 +15,14 @@ class Tests:
         # zmienna przechowująca ile trwał poszczególny test
 
     def show_time(self, stdscr):
+        # funkcja wypisuje raport odnośnie czasu
         minutes = int(self._time // 60)
         seconds = int(self._time % 60)
         stdscr.addstr(f"Test time: {minutes} minutes, "
                       f"{seconds} seconds.\n")
 
     def show_accuracy(self, num):
+        # funkcja wyświetla wykres skuteczności w pojedynczym teście
         keys = self._acc.keys()
         values = self._acc.values()
         plt.plot(keys, values, label='Accuracy')
@@ -29,6 +31,7 @@ class Tests:
         plt.show()
 
     def show_stat(self, num):
+        # wyświetla ile prób na dane hasło zostało wykonanych
         keys = self._stat.keys()
         values = self._stat.values()
         plt.bar(keys, values, label='Attempts')

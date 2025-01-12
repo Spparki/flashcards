@@ -76,7 +76,6 @@ def create_flashcard(name, definition):
     flashcards.append(new_flashcard)
     write_to_json_file(flashcards)
     return True
-# funkcja działa, wprowadzony mechanizm wychwytujący powtórzenia
 
 
 def delate_flashcard(name):
@@ -118,6 +117,7 @@ def import_flashcards(file_to_import):
 
 
 def is_file_not_empty(path):
+    # funkcja sprawdzająca czy plik jest pusty czy nie
     with open(path, 'r') as fh:
         data = json.load(fh)
         if data:
